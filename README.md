@@ -1,157 +1,108 @@
-# تتبع الكائنات (Object Tracking) باستخدام OpenCV
+# Object Tracking using OpenCV
 
-مشروع بسيط يوضح كيفية تتبع كائن متحرك داخل فيديو أو من كاميرا الحاسوب مباشرة، باستخدام مكتبة **OpenCV** في بايثون.
+## Overview
+This project implements real-time object tracking using OpenCV. It supports two tracking modes:
 
----
+1. Manual Tracking
+   - Select an object by drawing a bounding box.
+   - Track the object using one of the supported trackers:
+     - CSRT
+     - KCF
+     - MOSSE
 
-## 🎯 فكرة المشروع
-
-يوفر المشروع **طريقتين** لتتبع كائن داخل فيديو أو كاميرا الحاسوب مباشرة:
-
-### 1) التتبع اليدوي (Manual Tracking)
-يحدد المستخدم كائناً معيّناً داخل أول إطار (بسحب مربع حوله بالماوس)، وبعدها يتولى البرنامج **تتبع هذا الكائن تلقائياً** في بقية الإطارات، حتى لو تحرك أو تغيّر موقعه داخل المشهد. يعتمد على خوارزميات جاهزة في OpenCV:
-
-| الخوارزمية | الوصف |
-|---|---|
-| **CSRT** | الأعلى دقة، لكنها أبطأ نسبياً — مناسبة للكائنات المعقدة أو التي تتغير في الحجم |
-| **KCF**  | توازن جيد بين السرعة والدقة |
-| **MOSSE** | الأسرع من حيث الأداء، لكن دقتها أقل — مناسبة للأجهزة الأضعف |
-
-### 2) التتبع التلقائي بالألوان (Color-Based Tracking)
-بدلاً من التحديد اليدوي، ينقر المستخدم مرة واحدة فقط على الكائن المطلوب، فيلتقط البرنامج لون تلك النقطة (بنظام HSV) ويتتبع تلقائياً أي منطقة في الفيديو تطابق هذا اللون — حتى لو اختفى الكائن من المشهد وعاد لاحقاً، دون الحاجة لإعادة تحديده يدوياً (على عكس التتبع اليدوي).
-
-### 💾 حفظ الفيديو الناتج
-في الوضعين، يمكن حفظ الفيديو الناتج (مع رسم مربع التتبع عليه) كملف MP4 عبر الخيار `--save`.
+2. Color Tracking
+   - Click on an object to select its color.
+   - The program tracks the largest region with the selected color automatically.
 
 ---
 
-## 🗂️ محتويات المشروع
+## Features
 
-```
-object-tracking-opencv/
-├── object_tracking.py   # الكود الرئيسي للمشروع
-├── requirements.txt     # المكتبات المطلوبة
-├── .gitignore
-└── README.md
-```
+- Manual object tracking.
+- Color-based object tracking.
+- Bounding box around the object.
+- Center point displayed on the tracked object.
+- Motion trail showing the object's movement.
+- FPS (Frames Per Second) display.
+- Save the output video as an MP4 file.
+- Works with both webcam and video files.
 
 ---
 
-## ⚙️ خطوات التثبيت والتشغيل (باستخدام Anaconda و VS Code)
+## Requirements
 
-### 1) إنشاء بيئة افتراضية جديدة في Anaconda
+Install the required packages:
+pip install opencv-contrib-python numpy
 
-افتح **Anaconda Prompt** ونفّذ الأوامر التالية:
+---
 
-```bash
-conda create -n object_tracking python=3.10 -y
-conda activate object_tracking
-```
+## Usage
 
-### 2) استنساخ المشروع من GitHub
-
-```bash
-git clone https://github.com/USERNAME/object-tracking-opencv.git
-cd object-tracking-opencv
-```
-
-> استبدلي `USERNAME` باسم حسابك على GitHub بعد رفع المشروع.
-
-### 3) تثبيت المكتبات المطلوبة
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4) فتح المشروع في VS Code
-
-```bash
-code .
-```
-
-تأكدي من اختيار مفسّر بايثون (Python Interpreter) الخاص ببيئة `object_tracking` من أسفل يسار VS Code.
-
-### 5) تشغيل البرنامج
-
-- التشغيل باستخدام كاميرا الحاسوب مباشرة (تتبع يدوي بخوارزمية CSRT):
-```bash
+### Webcam (Manual Tracking)
 python object_tracking.py
-```
 
-- التشغيل على ملف فيديو موجود لديك:
-```bash
-python object_tracking.py --source "video.mp4"
-```
-
-- اختيار خوارزمية تتبع يدوي معيّنة (الافتراضي CSRT):
-```bash
-python object_tracking.py --tracker kcf
-```
-
-- التتبع التلقائي بالألوان (بدل التحديد اليدوي):
-```bash
+### Webcam (Color Tracking)
 python object_tracking.py --mode color
-```
 
-- حفظ الفيديو الناتج كملف MP4:
-```bash
+### Video File
+python object_tracking.py --source video.mp4
+
+### Choose Tracker
+python object_tracking.py --tracker csrt
+
+or
+python object_tracking.py --tracker kcf
+
+or
+python object_tracking.py --tracker mosse
+
+### Save Output
+python object_tracking.py --save
+
+or
+python object_tracking.py --mode color --save
+
+Specify a custom output filename:
 python object_tracking.py --save --output result.mp4
-```
-
-- الجمع بين أكثر من خيار (مثال: تتبع بالألوان مع حفظ الناتج):
-```bash
-python object_tracking.py --mode color --save --output color_tracking_result.mp4
-```
 
 ---
 
-## 🖱️ طريقة الاستخدام أثناء التشغيل
+## Controls
 
-### وضع التتبع اليدوي (manual)
-1. يفتح إطار الفيديو/الكاميرا مباشرة.
-2. اسحبي مربعاً بالماوس حول الكائن المطلوب تتبعه، ثم اضغطي **Enter** أو **Space** لتأكيد التحديد.
-3. سيبدأ البرنامج بتتبع الكائن ورسم مربع أخضر حوله في كل إطار، مع عرض معدل الإطارات (FPS).
-4. اضغطي **`r`** في أي وقت لإعادة تحديد كائن جديد.
-5. اضغطي **`q`** للخروج من البرنامج.
+### Manual Mode
+- Draw a rectangle around the object.
+- Press ENTER or SPACE to start tracking.
+- Press R to select another object.
+- Press Q to quit.
 
-### وضع التتبع بالألوان (color)
-1. يفتح إطار الفيديو/الكاميرا مباشرة، وتظهر رسالة تطلب النقر على كائن.
-2. انقري بزر الماوس الأيسر على الكائن الملوّن المطلوب تتبعه (يُفضّل لون واضح ومختلف عن الخلفية).
-3. سيبدأ البرنامج بالبحث تلقائياً عن أي منطقة تطابق هذا اللون في كل إطار ورسم مربع حولها.
-4. اضغطي **`r`** لإلغاء التحديد الحالي واختيار لون جديد.
-5. اضغطي **`q`** للخروج من البرنامج.
-
-> 💡 ملاحظة: التتبع بالألوان يعتمد على تدرج اللون في نظام HSV، لذلك يعطي أفضل النتائج مع الكائنات ذات الألوان الصريحة (أحمر، أزرق، أخضر...) والإضاءة الجيدة والثابتة نسبياً.
+### Color Mode
+- Left-click on the object to select its color.
+- Press R to select a new color.
+- Press Q to quit.
 
 ---
 
-## 🧠 كيف تعمل الخوارزمية (ملخص تقني)
+## Technologies Used
 
-### التتبع اليدوي
-1. **التهيئة (Initialization):** عند تحديد المربع الأول، يقوم الـ Tracker بحفظ خصائص الكائن (الشكل، الملمس، الألوان) كنموذج مرجعي.
-2. **التحديث (Update):** في كل إطار جديد، يبحث الـ Tracker عن أقرب منطقة تشبه النموذج المرجعي ضمن نطاق محدود حول الموقع السابق (بدلاً من فحص الصورة كاملة)، مما يجعل العملية أسرع من إعادة الكشف الكامل في كل مرة.
-3. **حالة الفقدان (Loss Handling):** إذا فشل الـ Tracker في إيجاد الكائن (بسبب خروجه من المشهد أو انسداده)، يعرض البرنامج رسالة تنبيه، ويمكن للمستخدم إعادة تحديد الكائن يدوياً بالضغط على `r`.
-
-### التتبع بالألوان
-1. **الالتقاط (Sampling):** عند النقر على الكائن، يُحوَّل الإطار من نظام BGR إلى نظام **HSV** (Hue - Saturation - Value)، وهو نظام ألوان يفصل درجة اللون عن الإضاءة، مما يجعله أكثر ثباتاً أمام تغيّر الإنارة مقارنة بـ BGR/RGB.
-2. **بناء القناع (Masking):** يُبنى نطاق تسامح حول قيمة الـ Hue الملتقطة (± 10 درجات) لإنشاء **قناع ثنائي (Binary Mask)** يُظهر فقط البكسلات المطابقة للون المطلوب.
-3. **التنظيف (Morphological Operations):** تُطبَّق عمليتا التآكل (Erosion) والتمدد (Dilation) على القناع لإزالة الضوضاء الصغيرة والحفاظ على الكتلة الرئيسية فقط.
-4. **الكشف (Contour Detection):** يبحث البرنامج عن أكبر منطقة متصلة (Contour) داخل القناع، ويرسم حولها مربعاً — وهذه العملية تتكرر بشكل مستقل في كل إطار، لذلك لا يحتاج الكائن لإعادة تحديد يدوي حتى لو خرج من المشهد وعاد.
+- Python 3
+- OpenCV
+- NumPy
 
 ---
 
-## 🛠️ استكشاف الأخطاء الشائعة
+## Output
 
-| المشكلة | الحل |
-|---|---|
-| `AttributeError: module 'cv2' has no attribute 'TrackerCSRT_create'` | تأكدي من تثبيت `opencv-contrib-python` وليس `opencv-python` فقط |
-| الكاميرا لا تفتح | جرّبي تغيير `--source` إلى رقم آخر مثل `1` إذا كان لديك أكثر من كاميرا |
-| بطء واضح في الأداء | استخدمي خوارزمية `--tracker mosse` بدلاً من CSRT |
-| التتبع بالألوان لا يجد الكائن | تأكدي من الإضاءة الجيدة، واختاري كائناً بلون صريح ومختلف عن الخلفية |
-| الفيديو المحفوظ لا يفتح أو فارغ | تأكدي أن الامتداد `.mp4` وأن مكتبة الترميز (codec) `mp4v` مدعومة على جهازك، أو جرّبي حفظ الامتداد `.avi` |
+The application displays:
+- Green bounding box
+- Red center point
+- Blue movement trail
+- FPS counter
+- Tracking mode information
+
+If the --save option is enabled, the processed video is saved as an MP4 file.
 
 ---
 
-## 👩‍💻 إعداد
+## Author
 
-تم إعداد هذا المشروع كجزء من مهمة عملية تدريبية باستخدام مكتبة OpenCV.
+Wafaa Aluhaidan
